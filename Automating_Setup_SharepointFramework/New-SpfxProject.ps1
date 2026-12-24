@@ -262,7 +262,8 @@ Write-Host ''
 Write-Host '完了しました。次の手順:' -ForegroundColor Green
 Write-Host "  1. code `"$Path`""
 Write-Host '  2. F1 -> Dev Containers: Reopen in Container'
-Write-Host '  3. 初回のみ certs\rushstack-serve.cer をダブルクリックして「信頼されたルート証明機関」へインポート'
+Write-Host '  3. 初回と CA 再生成時は、Windows で Get-FileHash .\certs\rushstack-ca.cer を実行し、コンテナの出力と SHA-256 を照合'
+Write-Host '     一致し、この開発用 CA を信頼する場合のみ、certs\rushstack-ca.cer を「現在のユーザー」の「信頼されたルート証明機関」へインポート'
 Write-Host '  4. Ctrl+Shift+B (SPFx: serve) -> 表示された Workbench URL をブラウザで開く'
 
 }

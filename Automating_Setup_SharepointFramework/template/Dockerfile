@@ -9,7 +9,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     NODE_OPTIONS="--max-old-space-size=4096 --dns-result-order=ipv4first"
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ca-certificates python3 make g++ socat \
+    && apt-get install -y --no-install-recommends git ca-certificates openssl python3 make g++ socat \
     && rm -rf /var/lib/apt/lists/*
 
 # SPFx 1.23 は heft ベース (旧 gulp も互換のため同梱)

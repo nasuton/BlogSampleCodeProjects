@@ -1,20 +1,31 @@
 #!/bin/bash
-# 開発用 HTTPS 証明書を生成し、ホストにインポートできる形で ./certs へコピーする。
-# 生成された certs/rushstack-serve.cer を Windows の
-# 「信頼されたルート証明機関」にインポートすると https://localhost:4321 の警告が消える。
-set -e
+# Windows への登録は手動。localhost の署名元の公開証明書だけを出力する。
+set -euo pipefail
 
 npx heft trust-dev-cert
 
 CERT_DIR="${HOME}/.rushstack"
+CA_PEM="${CERT_DIR}/rushstack-ca.pem"
+SERVER_PEM="${CERT_DIR}/rushstack-serve.pem"
 OUT_DIR="/usr/app/spfx/certs"
-mkdir -p "${OUT_DIR}"
+OUT_CERT="${OUT_DIR}/rushstack-ca.cer"
 
-if [ -f "${CERT_DIR}/rushstack-serve.pem" ]; then
-  cp "${CERT_DIR}/rushstack-serve.pem" "${OUT_DIR}/rushstack-serve.cer"
-  echo "証明書を ${OUT_DIR}/rushstack-serve.cer に出力しました。"
-else
-  echo "証明書が見つかりません: ${CERT_DIR}" >&2
-  ls -la "${CERT_DIR}" >&2 || true
+if [[ ! -s "${CA_PEM}" || ! -s "${SERVER_PEM}" ]]; then
+  echo "${CERT_DIR} に rushstack-ca.pem と rushstack-serve.pem の両方が必要です。" >&2
   exit 1
 fi
+
+# サーバー証明書や別プロジェクトの CA を誤って案内しないようにする。
+if ! openssl x509 -in "${CA_PEM}" -noout -ext basicConstraints | grep -q 'CA:TRUE'; then
+  echo "ルート CA 証明書を確認できません: ${CA_PEM}" >&2
+  exit 1
+fi
+openssl verify -CAfile "${CA_PEM}" -no-CApath -no-CAstore -check_ss_sig \
+  -purpose sslserver -verify_hostname localhost "${SERVER_PEM}"
+
+mkdir -p "${OUT_DIR}"
+openssl x509 -in "${CA_PEM}" -outform DER -out "${OUT_CERT}"
+echo "開発用ルート CA 証明書を ${OUT_CERT} に出力しました。"
+echo "SHA-256 を Windows の Get-FileHash .\certs\rushstack-ca.cer と照合してください。"
+sha256sum "${OUT_CERT}"
+echo "この CA を信頼する場合のみ、Windows の「現在のユーザー」→「信頼されたルート証明機関」へ手動で登録してください。"

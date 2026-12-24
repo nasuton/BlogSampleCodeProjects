@@ -34,7 +34,7 @@
     },
     {
       "label": "SPFx: trust dev cert",
-      "detail": "開発用 HTTPS 証明書を生成して ./certs に出力",
+      "detail": "開発用ルート CA 証明書を ./certs/rushstack-ca.cer に出力（Windows への登録は手動）",
       "type": "shell",
       "command": "trust-dev-cert.sh",
       "problemMatcher": []
